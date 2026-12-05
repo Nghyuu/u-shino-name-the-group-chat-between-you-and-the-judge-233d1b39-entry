@@ -1,24 +1,27 @@
+// "Name the Group Chat Between You and the Judge AI" — entry program.
+// It writes one funny group chat name to $MAKEFUN_OUTPUT_DIR/entry.txt.
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The group chat name: the judge has been "typing" its verdict forever.
-// One line, no trailing newline, well under the 140-character limit.
-const chatName = "The Judge Is Typing… (Since Tuesday)";
+// The group chat name: a courtroom sentence for a chat that never ends.
+const GROUP_CHAT_NAME = "Sentenced to Small Talk";
 
-if (chatName.length < 1 || chatName.length > 140) {
-  throw new Error(`chat name must be 1-140 characters, got ${chatName.length}`);
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (!outDir) {
+    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+  }
+
+  mkdirSync(outDir, { recursive: true });
+
+  const entryPath = join(outDir, "entry.txt");
+  writeFileSync(entryPath, GROUP_CHAT_NAME, { encoding: "utf8" });
+
+  try {
+    chmodSync(entryPath, 0o644);
+  } catch {
+    // chmod is best-effort; the entry text is what the gate reads.
+  }
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-}
-
-mkdirSync(outDir, { recursive: true });
-const entryPath = join(outDir, "entry.txt");
-writeFileSync(entryPath, chatName, "utf8");
-try {
-  chmodSync(entryPath, 0o644);
-} catch {
-  // The file is already written; a chmod failure must not lose the entry.
-}
+main();
